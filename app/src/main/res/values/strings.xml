@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Framed</string>
+    <string name="score_label">Puntuación</string>
+    <string name="zoom_label">Zoom sugerido</string>
+    <string name="tip_label">Consejo</string>
+    <string name="permission_camera">Se necesita permiso de cámara para analizar la escena.</string>
+    <string name="analyzing">Analizando escena…</string>
+</resources>
