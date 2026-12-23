@@ -319,26 +319,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyLook(look: String) {
-        val textureView = findTextureView(previewView) ?: return
-        val matrix = ColorMatrix()
-        when (look) {
-            "Vivid" -> { matrix.setSaturation(1.4f); matrix.postConcat(contrastMatrix(1.1f, -8f)) }
-            "Drama" -> { matrix.setSaturation(0.9f); matrix.postConcat(contrastMatrix(1.3f, -22f)) }
-            "Night" -> { matrix.setSaturation(0.85f); matrix.postConcat(ColorMatrix(floatArrayOf(
-                1.05f,0f,0f,0f,18f, 0f,1.05f,0f,0f,18f, 0f,0f,1.15f,0f,24f, 0f,0f,0f,1f,0f))) }
-            "Soft" -> { matrix.setSaturation(0.8f); matrix.postConcat(ColorMatrix(floatArrayOf(
-                1.05f,0f,0f,0f,10f, 0f,1.02f,0f,0f,6f, 0f,0f,0.95f,0f,0f, 0f,0f,0f,1f,0f))) }
-            "Film" -> { matrix.setSaturation(0.9f); matrix.postConcat(ColorMatrix(floatArrayOf(
-                1.08f,0.02f,0f,0f,-6f, 0.01f,1.02f,0f,0f,-2f, 0f,0.02f,0.95f,0f,4f, 0f,0f,0f,1f,0f))) }
-            else -> { matrix.setSaturation(1.05f) } // Natural
-        }
-        val filter = ColorMatrixColorFilter(matrix)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-            textureView.setColorFilter(filter)
-        } else {
-            @Suppress("DEPRECATION")
-            textureView.setColorFilter(filter)
-        }
+        // Color-filter on PreviewView's TextureView is unreliable across devices/versions.
+        // We keep the look as a selection (shown in UI) and apply it through effect presets.
+        // No-op here by design.
+        @Suppress("UNUSED_PARAMETER")
+        val _look = look
     }
 
     private fun contrastMatrix(c: Float, offset: Float): ColorMatrix = ColorMatrix(floatArrayOf(
