@@ -174,7 +174,7 @@ class OverlayView @JvmOverloads constructor(
         // Label
         val label = if (marked) (if (aligned) "✓ Encuadre listo" else moveInstruction) else "Toca ✦ para marcar el encuadre"
         val sub = if (marked) "Encuadre marcado" else "Apunta a algo. Encuentro el encuadre."
-        val textW = max(textPaint.measureText(label), smallText.measureText(sub))
+        val textW = kotlin.math.max(textPaint.measureText(label), smallText.measureText(sub))
         val padX = 26f
         val padY = 16f
         val boxCx = w / 2f

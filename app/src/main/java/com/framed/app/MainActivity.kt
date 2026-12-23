@@ -332,7 +332,13 @@ class MainActivity : AppCompatActivity() {
                 1.08f,0.02f,0f,0f,-6f, 0.01f,1.02f,0f,0f,-2f, 0f,0.02f,0.95f,0f,4f, 0f,0f,0f,1f,0f))) }
             else -> { matrix.setSaturation(1.05f) } // Natural
         }
-        textureView.colorFilter = ColorMatrixColorFilter(matrix)
+        val filter = ColorMatrixColorFilter(matrix)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            textureView.setColorFilter(filter)
+        } else {
+            @Suppress("DEPRECATION")
+            textureView.setColorFilter(filter)
+        }
     }
 
     private fun contrastMatrix(c: Float, offset: Float): ColorMatrix = ColorMatrix(floatArrayOf(
