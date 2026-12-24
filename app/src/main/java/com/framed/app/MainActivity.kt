@@ -52,6 +52,9 @@ class MainActivity : AppCompatActivity() {
             onBeat = { strength -> parkView.onBeat(strength) },
             onStateChange = { playing ->
                 playButton.text = if (playing) "⏸  Pausar" else "▶  Música"
+            },
+            onError = { message ->
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
             }
         )
 

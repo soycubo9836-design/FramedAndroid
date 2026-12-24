@@ -1,6 +1,7 @@
 package com.framed.app
 
 import android.content.Context
+import android.content.res.AssetFileDescriptor
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioManager
@@ -28,7 +29,8 @@ import kotlin.math.tanh
 class MusicEngine(
     private val context: Context,
     private val onBeat: (Float) -> Unit,
-    private val onStateChange: (Boolean) -> Unit
+    private val onStateChange: (Boolean) -> Unit,
+    private val onError: (String) -> Unit = {}
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val audioAttrs = AudioAttributes.Builder()
@@ -36,8 +38,9 @@ class MusicEngine(
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
-    private var thread: Thread? = null
+    private var synthThread: Thread? = null
     private var mediaPlayer: MediaPlayer? = null
+    private var currentAfd: AssetFileDescriptor? = null
     private var visualizer: Visualizer? = null
     @Volatile private var playing = false
     @Volatile private var paused = false
@@ -52,7 +55,7 @@ class MusicEngine(
         playing = true
         paused = false
         onStateChange(true)
-        thread = Thread({
+        val t = Thread({
             val track = createTrack()
             if (track == null) {
                 playing = false
@@ -88,18 +91,16 @@ class MusicEngine(
                         loopIndex++
                     }
                 }
+            } catch (_: Exception) {
+                // Track may be interrupted while stopping
             } finally {
-                try {
-                    track.stop()
-                    track.release()
-                } catch (_: Exception) {
-                }
-                if (playing) {
-                    playing = false
-                    mainHandler.post { onStateChange(false) }
-                }
+                // Always stop/release on this thread, never concurrently with write()
+                try { track.stop() } catch (_: Exception) {}
+                try { track.release() } catch (_: Exception) {}
             }
-        }, "MusicSynthThread").also { it.start() }
+        }, "MusicSynthThread")
+        synthThread = t
+        t.start()
     }
 
     fun startFile(uri: Uri) {
@@ -110,34 +111,53 @@ class MusicEngine(
             null
         }
         if (afd == null) {
+            mainHandler.post { onError("No se pudo abrir el audio") }
             startOriginal()
             return
         }
+        currentAfd = afd
         val mp = MediaPlayer()
         try {
             mp.setAudioAttributes(audioAttrs)
-            mp.setDataSource(afd.fileDescriptor)
+            // Pass offset and length so content:// providers and phone storage both work,
+            // and keep the AssetFileDescriptor open until MediaPlayer is released.
+            mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
             mp.isLooping = true
-            mp.prepare()
-            mp.start()
+            mp.setOnPreparedListener {
+                if (!playing) return@setOnPreparedListener
+                try {
+                    mp.start()
+                    attachVisualizer(mp)
+                    mainHandler.post { onStateChange(true) }
+                } catch (_: Exception) {
+                    mainHandler.post {
+                        onError("No se pudo reproducir este formato")
+                        startOriginal()
+                    }
+                }
+            }
+            mp.setOnErrorListener { _, _, _ ->
+                mainHandler.post {
+                    onError("Formato de audio no compatible")
+                    startOriginal()
+                }
+                true
+            }
+            mp.prepareAsync()
+            mediaPlayer = mp
+            playing = true
+            paused = false
+            onStateChange(false)
         } catch (_: Exception) {
             try { mp.release() } catch (_: Exception) {}
-            afd.close()
+            releaseAfd()
+            mainHandler.post { onError("No se pudo reproducir este formato") }
             startOriginal()
-            return
-        }
-        afd.close()
-        mediaPlayer = mp
-        playing = true
-        paused = false
-        onStateChange(true)
-        if (!attachVisualizer(mp)) {
-            startFallbackTicker()
         }
     }
 
-    private fun attachVisualizer(mp: MediaPlayer): Boolean {
-        return try {
+    private fun attachVisualizer(mp: MediaPlayer) {
+        try {
             val vis = Visualizer(mp.audioSessionId)
             vis.setCaptureSize(Visualizer.getCaptureSizeRange()[0])
             vis.setDataCaptureListener(object : Visualizer.OnDataCaptureListener {
@@ -169,21 +189,22 @@ class MusicEngine(
             }, Visualizer.getMaxCaptureRate() / 2, true, false)
             vis.enabled = true
             visualizer = vis
-            true
         } catch (_: Exception) {
-            false
+            startFallbackTicker()
         }
     }
 
     private fun startFallbackTicker() {
-        thread = Thread({
+        val t = Thread({
             while (playing) {
                 while (paused && playing) Thread.sleep(30)
                 if (!playing) break
                 mainHandler.post { onBeat(0.85f) }
                 Thread.sleep(652L)
             }
-        }, "MusicBeatTicker").also { it.start() }
+        }, "MusicBeatTicker")
+        synthThread = t
+        t.start()
     }
 
     fun togglePause(): Boolean {
@@ -203,14 +224,25 @@ class MusicEngine(
     fun stop() {
         playing = false
         paused = false
+        synthThread?.let { t ->
+            try { t.interrupt() } catch (_: Exception) {}
+            try { t.join(1000L) } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
+        synthThread = null
         try { visualizer?.release() } catch (_: Exception) {}
         visualizer = null
         try { mediaPlayer?.stop() } catch (_: Exception) {}
         try { mediaPlayer?.release() } catch (_: Exception) {}
         mediaPlayer = null
-        thread?.interrupt()
-        thread = null
+        releaseAfd()
         onStateChange(false)
+    }
+
+    private fun releaseAfd() {
+        try { currentAfd?.close() } catch (_: Exception) {}
+        currentAfd = null
     }
 
     private fun createTrack(): AudioTrack? {
@@ -277,22 +309,18 @@ class MusicEngine(
             val t0 = b * bar
             val chord = chords[b]
 
-            // Warm pad
             for (m in chord) {
                 addPad(buf, t0 + 0.02, m, bar * 0.98, 0.042)
             }
-            // Bass on beats 1 and 3
             addBass(buf, t0, bassRoots[b], beat * 1.8, 0.15)
             addBass(buf, t0 + beat * 2, bassRoots[b] + 7, beat * 1.6, 0.10)
 
-            // Broken-chord piano arpeggio (eighth notes)
             val arpPattern = intArrayOf(0, 1, 2, 3, 2, 1, 3, 2)
             for (e in 0 until 8) {
                 val m = chord[arpPattern[e] % chord.size] + 12
                 addPiano(buf, t0 + e * beat * 0.5, m, beat * 1.15, 0.048)
             }
 
-            // Gentle kick + shaker + soft rim
             addKick(buf, t0, 0.16)
             addKick(buf, t0 + beat * 2, 0.12)
             for (e in 0 until 8) {
@@ -301,17 +329,14 @@ class MusicEngine(
             addRim(buf, t0 + beat, 0.035)
             addRim(buf, t0 + beat * 3, 0.035)
 
-            // Beat markers for lights & fireworks
             for (q in 0 until 4) {
                 beats.add(Beat(t0 + q * beat, if (q == 0) 1.05f else 0.62f))
             }
-            // Music-box sparkle on alternate bars
             if (b % 2 == 0) {
                 addBell(buf, t0 + beat * 2.5, chord[3] + 24, 0.055)
             }
         }
 
-        // Lead melody: original romantic phrase over the 8-bar progression
         val melody = arrayOf(
             intArrayOf(0, 69, 3), intArrayOf(3, 72, 1), intArrayOf(4, 76, 4),
             intArrayOf(8, 74, 2), intArrayOf(10, 72, 2), intArrayOf(12, 69, 4),
@@ -329,7 +354,6 @@ class MusicEngine(
             beats.add(Beat(startSec, 0.78f))
         }
 
-        // Subtle stereo-friendly echo taps
         val d1 = (beat * 0.75 * SAMPLE_RATE).toInt()
         val d2 = (beat * 1.5 * SAMPLE_RATE).toInt()
         for (i in d2 until n) {
