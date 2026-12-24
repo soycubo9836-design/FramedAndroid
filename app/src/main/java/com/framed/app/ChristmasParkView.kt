@@ -209,7 +209,7 @@ class ChristmasParkView @JvmOverloads constructor(
                     try {
                         synchronized(surfaceHolder) {
                             update(frameStart)
-                            draw(canvas)
+                            renderScene(canvas)
                         }
                     } finally {
                         surfaceHolder.unlockCanvasAndPost(canvas)
@@ -283,7 +283,7 @@ class ChristmasParkView @JvmOverloads constructor(
         }
     }
 
-    private fun draw(canvas: Canvas) {
+    private fun renderScene(canvas: Canvas) {
         if (w <= 0 || h <= 0) return
         drawSky(canvas)
         drawStars(canvas)
@@ -640,7 +640,7 @@ class ChristmasParkView @JvmOverloads constructor(
     }
 
     private fun drawBackgroundTrees(canvas: Canvas) {
-        val scale = min(w, h)
+        val scale = min(w, h).toFloat()
         drawTree(canvas, w * 0.365f, h * 0.745f, h * 0.17f, w * 0.13f, 7, false, scale)
         drawTree(canvas, w * 0.635f, h * 0.745f, h * 0.17f, w * 0.13f, 13, false, scale)
         drawTree(canvas, w * 0.04f, h * 0.76f, h * 0.20f, w * 0.14f, 19, false, scale)
@@ -648,13 +648,13 @@ class ChristmasParkView @JvmOverloads constructor(
     }
 
     private fun drawFrontTrees(canvas: Canvas) {
-        val scale = min(w, h)
+        val scale = min(w, h).toFloat()
         drawTree(canvas, w * 0.22f, h * 0.835f, h * 0.28f, w * 0.20f, 3, true, scale)
         drawTree(canvas, w * 0.78f, h * 0.835f, h * 0.28f, w * 0.20f, 17, true, scale)
     }
 
     private fun drawHeroTree(canvas: Canvas) {
-        val scale = min(w, h)
+        val scale = min(w, h).toFloat()
         drawTree(canvas, w * 0.5f, h * 0.88f, h * 0.44f, w * 0.42f, 0, true, scale)
     }
 
@@ -829,25 +829,25 @@ class ChristmasParkView @JvmOverloads constructor(
         val baseY = h * 0.885f
         val scale = min(w, h)
         val gifts = arrayOf(
-            floatArrayOf(w * 0.41f, baseY, scale * 0.045f, scale * 0.038f, 0xFFE63950.toInt(), 0xFFFFD166.toInt()),
-            floatArrayOf(w * 0.465f, baseY + scale * 0.012f, scale * 0.055f, scale * 0.048f, 0xFF2F9E76.toInt(), 0xFFFFFFFF.toInt()),
-            floatArrayOf(w * 0.535f, baseY + scale * 0.010f, scale * 0.050f, scale * 0.044f, 0xFF6C63FF.toInt(), 0xFFFFD166.toInt()),
-            floatArrayOf(w * 0.59f, baseY, scale * 0.042f, scale * 0.036f, 0xFFFF7A8A.toInt(), 0xFFFFFFFF.toInt())
+            Gift(w * 0.41f, baseY, scale * 0.045f, scale * 0.038f, 0xFFE63950.toInt(), 0xFFFFD166.toInt()),
+            Gift(w * 0.465f, baseY + scale * 0.012f, scale * 0.055f, scale * 0.048f, 0xFF2F9E76.toInt(), 0xFFFFFFFF.toInt()),
+            Gift(w * 0.535f, baseY + scale * 0.010f, scale * 0.050f, scale * 0.044f, 0xFF6C63FF.toInt(), 0xFFFFD166.toInt()),
+            Gift(w * 0.59f, baseY, scale * 0.042f, scale * 0.036f, 0xFFFF7A8A.toInt(), 0xFFFFFFFF.toInt())
         )
         for (g in gifts) {
-            val x = g[0] - g[2] / 2f
-            val y = g[1] - g[3]
+            val x = g.x - g.w / 2f
+            val y = g.y - g.h
             paint.style = Paint.Style.FILL
-            paint.color = g[4].toInt()
-            canvas.drawRect(x, y, x + g[2], g[1], paint)
-            paint.color = g[5].toInt()
-            canvas.drawRect(x + g[2] * 0.42f, y, x + g[2] * 0.58f, g[1], paint)
-            canvas.drawRect(x, y + g[3] * 0.42f, x + g[2], y + g[3] * 0.58f, paint)
+            paint.color = g.color
+            canvas.drawRect(x, y, x + g.w, g.y, paint)
+            paint.color = g.ribbon
+            canvas.drawRect(x + g.w * 0.42f, y, x + g.w * 0.58f, g.y, paint)
+            canvas.drawRect(x, y + g.h * 0.42f, x + g.w, y + g.h * 0.58f, paint)
             // Bow
-            canvas.drawCircle(x + g[2] * 0.36f, y, g[3] * 0.18f, paint)
-            canvas.drawCircle(x + g[2] * 0.64f, y, g[3] * 0.18f, paint)
+            canvas.drawCircle(x + g.w * 0.36f, y, g.h * 0.18f, paint)
+            canvas.drawCircle(x + g.w * 0.64f, y, g.h * 0.18f, paint)
             paint.color = 0x66FFFFFF.toInt()
-            canvas.drawRect(x, y, x + g[2], y + g[3] * 0.10f, paint)
+            canvas.drawRect(x, y, x + g.w, y + g.h * 0.10f, paint)
         }
     }
 
@@ -873,6 +873,10 @@ class ChristmasParkView @JvmOverloads constructor(
         glowPaint.shader = null
     }
 
+    private data class Gift(
+        val x: Float, val y: Float, val w: Float, val h: Float,
+        val color: Int, val ribbon: Int
+    )
     private data class Star(val x: Float, val y: Float, val r: Float, val phase: Float, val speed: Float)
     private data class Snowflake(
         var x: Float,

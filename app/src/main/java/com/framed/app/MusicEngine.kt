@@ -422,9 +422,9 @@ class MusicEngine(
         var seed = 1337
         for (i in 0 until len) {
             seed = seed * 1103515245 + 12345
-            val noise = ((seed ushr 16) % 2000) / 1000f - 1f
+            val noise = (((seed ushr 16) % 2000) / 1000.0) - 1.0
             val t = i / SAMPLE_RATE.toDouble()
-            buf[start + i] += noise * exp(-65.0 * t) * gain
+            buf[start + i] += (noise * exp(-65.0 * t) * gain).toFloat()
         }
     }
 
