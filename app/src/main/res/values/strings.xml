@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">Framed</string>
-    <string name="score_label">Puntuación</string>
-    <string name="zoom_label">Zoom sugerido</string>
-    <string name="tip_label">Consejo</string>
-    <string name="permission_camera">Se necesita permiso de cámara para analizar la escena.</string>
-    <string name="analyzing">Analizando escena…</string>
+    <string name="app_name">Your Gift</string>
+    <string name="gift_button">Your Gift</string>
+    <string name="intro_hint">Para ti, con todo mi amor ✨</string>
+    <string name="gift_title">Feliz Navidad 💖</string>
+    <string name="song_label_default">♪ Instrumental navideño · carga tu canción</string>
+    <string name="song_file_hint">Elige el audio de «Te lo prometo»</string>
 </resources>

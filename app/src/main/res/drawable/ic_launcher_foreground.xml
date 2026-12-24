@@ -1,19 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Star -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#7CFFB2"
-        android:strokeWidth="3"
-        android:pathData="M30,30 L78,30 L78,78 L30,78 Z" />
+        android:fillColor="#FFE29A"
+        android:pathData="M54,20 L57.6,28.4 L66.5,29 L59.8,34.6 L61.9,43.2 L54,38.4 L46.1,43.2 L48.2,34.6 L41.5,29 L50.4,28.4 Z" />
+    <!-- Tree tiers -->
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#7CFFB2"
-        android:strokeWidth="1.5"
-        android:pathData="M46,30 L46,78 M62,30 L62,78 M30,46 L78,46 M30,62 L78,62" />
+        android:fillColor="#176844"
+        android:pathData="M54,36 L36,58 L45,58 L31,76 L77,76 L63,58 L72,58 Z" />
     <path
-        android:fillColor="#7CFFB2"
-        android:pathData="M62,46 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+        android:fillColor="#105137"
+        android:pathData="M54,42 L40,63 L68,63 Z" />
+    <!-- Trunk -->
+    <path
+        android:fillColor="#7A4A32"
+        android:pathData="M50,76 L58,76 L58,86 L50,86 Z" />
+    <!-- Ornaments -->
+    <path
+        android:fillColor="#FF6B7A"
+        android:pathData="M46,62 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#FFD86B"
+        android:pathData="M62,69 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path
+        android:fillColor="#7BE3FF"
+        android:pathData="M40,74 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- Snow -->
+    <path
+        android:fillColor="#F2F7FF"
+        android:pathData="M54,76 q-14,-3 -23,0 q11,4 23,1 q12,3 23,-1 q-9,-3 -23,0 Z" />
 </vector>

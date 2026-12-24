@@ -1,8 +1,5 @@
 <resources>
-    <color name="black">#FF000000</color>
+    <color name="night">#FF04091E</color>
+    <color name="gold">#FFFFE29A</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="overlay">#99000000</color>
-    <color name="accent">#7CFFB2</color>
-    <color name="warn">#FFD166</color>
-    <color name="bad">#FF6B6B</color>
 </resources>

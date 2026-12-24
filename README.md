@@ -1,51 +1,42 @@
-# Framed (Android)
+# Your Gift 🎄 (Android)
 
-App Android tipo "Framed" (iOS) para ayudar a encuadrar paisajes. Usa CameraX y análisis en tiempo real del fotograma (luminancia) para:
+Una app de regalo navideño: en el centro hay un botón **«Your Gift»** y, al pulsarlo, se enciende un gran parque navideño animado:
 
-- **Puntuación del paisaje/encuadre (0–100)** basada en exposición, contraste, horizonte nivelado, regla de tercios, balance e interés visual.
-- **Sugerencia de zoom** (1.0x–2.0x) y recomendación de cómo encuadrar.
-- **Guías de composición**: cuadrícula de tercios, línea de horizonte detectada y punto de interés.
+- Árboles de Navidad con guirnaldas, esferas y estrellas que se iluminan con la música
+- Casas acogedoras con ventanas y luces que parpadean al ritmo
+- Nieve cayendo en tres capas, luna, estrellas y un muñeco de nieve
+- Guirnaldas de luces y farolas colgadas sobre el parque
+- Fuegos artificiales de fondo que estallan con los golpes de la música (y al tocar la pantalla)
 
-> Nota: la "puntuación de paisaje" aquí es heurística (visión clásica, en el dispositivo) — no usa un modelo de ML externo. Funciona offline y en tiempo real. Puedes sustituir `SceneAnalyzer` por un modelo TFLite si quieres una IA entrenada.
+## Música y «Te lo prometo»
+
+Para no distribuir audio con derechos de autor, la app incluye una **composición instrumental romántica original** generada en el dispositivo (sin archivos externos) que sincroniza luces y fuegos artificiales con cada tiempo.
+
+Para sonar **«Te lo prometo»** con tu propia copia legal del audio, tienes dos opciones:
+
+1. **Desde la app:** tras abrir el regalo, pulsa **«🎵 Mi canción»** y elige el MP3 en tu teléfono. El parque reacciona a la amplitud de la canción en tiempo real.
+2. **Integrada en el APK:** coloca tu archivo en `app/src/main/res/raw/te_lo_prometo.mp3` y vuelve a compilar; se reproducirá automáticamente al abrir el regalo.
+
+## Descargar el APK
+
+Cada push a `main` dispara `.github/workflows/build-apk.yml`, que compila `YourGift.apk` y lo publica en la pestaña **Releases** de este repositorio (también disponible como artefacto del workflow).
+
+## Compilar en local
+
+Requiere JDK 17 y Android SDK (platform 34, build-tools 34.0.0):
+
+```bash
+gradle assembleDebug
+# o: ./gradlew assembleDebug
+```
+
+El APK se genera en `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Estructura
 
 ```
-FramedAndroid/
-  app/
-    src/main/java/com/framed/app/
-      MainActivity.kt      # Cámara (CameraX), aplica zoom sugerido y muestra métricas
-      SceneAnalyzer.kt     # Analiza la escena y genera puntuación + consejo + zoom
-      OverlayView.kt       # Dibuja guías (tercios, horizonte, punto de interés)
-    src/main/res/...
-  build.gradle.kts
-  settings.gradle.kts
+app/src/main/java/com/framed/app/
+  MainActivity.kt        # Pantalla inicial, controles y selector de canción
+  ChristmasParkView.kt   # Escena animada del parque (Canvas + hilo de renderizado)
+  MusicEngine.kt         # Sintetizador original + MediaPlayer/Visualizer para tu MP3
 ```
-
-## Cómo compilar el APK
-
-Este entorno no incluye el SDK/Gradle de Android para compilar el APK directamente. Compílalo en una máquina con Android Studio o SDK:
-
-1. Abre la carpeta `FramedAndroid` en **Android Studio** (Giraffe+).
-2. Deja que sincronice Gradle (usa AGP 8.5.2 / Kotlin 1.9.24).
-3. Conecta un teléfono Android (Android 8.0+) o usa un emulador.
-4. Menú **Build > Build Bundle(s) / APK(s) > Build APK(s)**.
-5. El APK quedará en `app/build/outputs/apk/debug/app-debug.apk`.
-
-Por línea de comandos (con SDK configurado):
-
-```bash
-./gradlew assembleDebug
-```
-
-(Para generar el wrapper si lo necesitas: `gradle wrapper` con Gradle 8.7+).
-
-## Permisos
-
-- `CAMERA`: requerido para mostrar el visor y analizar la escena.
-
-## Personalización rápida
-
-- Ajusta pesos de la puntuación en `SceneAnalyzer.analyze()`.
-- Cambia el rango/umbral de zoom en `SceneAnalyzer.suggestZoom()` y en `MainActivity.renderMetrics()`.
-- Para usar un modelo de IA real, integra TensorFlow Lite en `SceneAnalyzer` y devuelve la puntuación del modelo.
