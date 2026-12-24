@@ -629,8 +629,8 @@ class ChristmasParkView @JvmOverloads constructor(
         val pulse = (chase + 0.55f * smoothEnergy) * boost
         val color = bulbColors[abs(index) % bulbColors.size]
         val alpha = (min(1f, pulse) * 255).toInt().coerceIn(90, 255)
-        if (pulse > 0.85f) {
-            drawRadialGlow(canvas, x, y, r * 4.2f, color, (min(1f, pulse) * 85).toInt())
+        if (pulse > 1.12f) {
+            drawRadialGlow(canvas, x, y, r * 4.2f, color, (min(1f, pulse) * 75).toInt())
         }
         paint.style = Paint.Style.FILL
         paint.color = Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
