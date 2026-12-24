@@ -106,7 +106,7 @@ class MusicEngine(
     fun startFile(uri: Uri) {
         stop()
         val afd = try {
-            context.contentResolver.openFileDescriptor(uri, "r")
+            context.contentResolver.openAssetFileDescriptor(uri, "r")
         } catch (_: Exception) {
             null
         }
